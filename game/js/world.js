@@ -88,14 +88,14 @@ export function terrainColor(x, z, h, slope) {
   const dRiver = Math.abs(x - riverX(z));
   const n = hash2(Math.floor(x / 37), Math.floor(z / 37)) * 0.14 - 0.07;
   let r, g, b;
-  if (h < 9 && dRiver < 150) { r = 0.76; g = 0.62; b = 0.42; }              // sandy bank
-  else if (h < 60) { r = 0.82; g = 0.55; b = 0.34; }                        // canyon floor
-  else if (h < 150) { r = 0.78; g = 0.42; b = 0.26; }                       // red strata
-  else if (h < 260) { r = 0.84; g = 0.52; b = 0.33; }                       // orange band
-  else if (h < 380) { r = 0.88; g = 0.64; b = 0.44; }                       // pale caprock
-  else { r = 0.92; g = 0.74; b = 0.56; }                                    // high mesa top
-  if (slope > 0.55) { r *= 0.82; g *= 0.78; b *= 0.8; }                     // shadowed cliffs
-  const strata = Math.sin(h * 0.09) * 0.045;                                // rock banding
+  if (h < 9 && dRiver < 150) { r = 0.86; g = 0.62; b = 0.32; }              // sandy bank
+  else if (h < 60) { r = 0.8; g = 0.38; b = 0.17; }                         // canyon floor
+  else if (h < 150) { r = 0.72; g = 0.27; b = 0.13; }                       // deep red strata
+  else if (h < 260) { r = 0.86; g = 0.42; b = 0.17; }                       // burnt-orange band
+  else if (h < 380) { r = 0.91; g = 0.55; b = 0.27; }                       // glowing caprock
+  else { r = 0.95; g = 0.67; b = 0.37; }                                    // high mesa top
+  if (slope > 0.55) { r *= 0.6; g *= 0.56; b *= 0.64; }                     // shadowed cliffs
+  const strata = Math.sin(h * 0.09) * 0.095;                                // rock banding
   r += strata; g += strata * 0.7; b += strata * 0.4;
   // Sparse scrub-green freckles on the flats.
   if (slope < 0.25 && h > 40 && hash2(Math.floor(x / 23), Math.floor(z / 23)) > 0.86) {

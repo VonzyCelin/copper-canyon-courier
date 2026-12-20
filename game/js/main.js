@@ -282,7 +282,7 @@ function snapCamera() {
     state.camera = { x: p.x + 150, y: p.y + 70, z: p.z + 150,
       heading: Math.atan2(p.x - (p.x + 150), -(p.z - (p.z + 150))), pitch: -0.18, bank: 0 };
   } else {
-    state.camera = { x: p.x - f.x * 31, y: p.y + 9.5, z: p.z - f.z * 31,
+    state.camera = { x: p.x - f.x * 23, y: p.y + 6.8, z: p.z - f.z * 23,
       heading: p.heading, pitch: p.pitch * 0.55 - 0.1, bank: p.bank * 0.45 };
   }
 }
@@ -306,7 +306,7 @@ function updateCamera(dt) {
     cam.bank = 0;
     if (dist > 900) snapCamera();
   } else {
-    const back = 27 + p.speed * 0.09, up = 5.6 + p.speed * 0.02;
+    const back = 19.5 + p.speed * 0.065, up = 4.0 + p.speed * 0.016;
     const tx = p.x - f.x * back + f.z * -3.6, ty = p.y + up, tz = p.z - f.z * back + f.x * 3.6;
     const k = Math.min(1, dt * 4.2);
     cam.x += (tx - cam.x) * k + shakeX * dt;

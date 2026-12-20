@@ -23,7 +23,10 @@ varying vec3 vCol; varying float vDist; varying float vY;
 uniform vec3 uFog; uniform float uFogNear; uniform float uFogFar;
 void main(){
   float f = smoothstep(uFogNear, uFogFar, vDist);
-  vec3 col = mix(vCol, uFog, f * 0.82);
+  vec3 col = mix(vCol, uFog, f * 0.6);
+  float luma = dot(col, vec3(0.299, 0.587, 0.114));
+  col = mix(vec3(luma), col, 1.16);            // golden-hour saturation
+  col = (col - 0.5) * 1.05 + 0.5;              // gentle contrast
   gl_FragColor = vec4(col, 1.0);
 }`;
 
@@ -105,7 +108,7 @@ function buildCountry() {
         const col = terrainColor(cx, cz, hs[i], slope / STEP);
         const gx = terrainHeight(cx + 24, cz) - terrainHeight(cx - 24, cz);
         const gz = terrainHeight(cx, cz + 24) - terrainHeight(cx, cz - 24);
-        const lit = 1 + Math.max(-0.18, Math.min(0.16, (-gx * 0.62 - gz * 0.71) / 150));
+        const lit = 1 + Math.max(-0.36, Math.min(0.24, (-gx * 0.62 - gz * 0.71) / 105));
         return [col[0] * lit, col[1] * lit, col[2] * lit];
       });
       const P = i => [corners[i][0], hs[i], corners[i][1]];
@@ -122,9 +125,9 @@ function buildCountry() {
   for (let z = -3400; z < 3400; z += 46) {
     const x0 = riverX(z), x1 = riverX(z + 46);
     m.quad([x0 - 72, WORLD.waterY, z], [x0 + 72, WORLD.waterY, z],
-      [x1 + 72, WORLD.waterY, z + 46], [x1 - 72, WORLD.waterY, z + 46], [0.1, 0.48, 0.54]);
+      [x1 + 72, WORLD.waterY, z + 46], [x1 - 72, WORLD.waterY, z + 46], [0.0, 0.52, 0.62]);
     m.quad([x0 - 30, WORLD.waterY + 0.4, z], [x0 + 18, WORLD.waterY + 0.4, z],
-      [x1 + 18, WORLD.waterY + 0.4, z + 46], [x1 - 30, WORLD.waterY + 0.4, z + 46], [0.35, 0.78, 0.76]);
+      [x1 + 18, WORLD.waterY + 0.4, z + 46], [x1 - 30, WORLD.waterY + 0.4, z + 46], [0.12, 0.92, 0.86]);
   }
   // Airstrips: pale dirt, white threshold bars, centreline dashes, windsock pole.
   for (const s of STRIPS) {
@@ -187,7 +190,7 @@ function buildCountry() {
       const lx = arch.x + side * arch.span / 2 * cs, lz = arch.z + side * arch.span / 2 * sn;
       for (let i = 0; i < 4; i++) {
         m.box(lx, baseY + arch.height * (i + 0.5) / 4, lz, 30 - i * 3, arch.height / 4 + 2, 34,
-          i % 2 ? [0.8, 0.46, 0.3] : [0.86, 0.56, 0.36], arch.heading);
+          i % 2 ? [0.72, 0.3, 0.16] : [0.84, 0.42, 0.2], arch.heading);
       }
     }
     for (let i = 0; i < 7; i++) {
@@ -195,7 +198,7 @@ function buildCountry() {
       const lx = arch.x + f * arch.span / 2 * cs, lz = arch.z + f * arch.span / 2 * sn;
       const lift = (1 - f * f) * 20;
       m.box(lx, baseY + arch.height + lift, lz, arch.span / 6.4, 24, 36,
-        i % 2 ? [0.84, 0.52, 0.34] : [0.78, 0.44, 0.29], arch.heading);
+        i % 2 ? [0.82, 0.38, 0.18] : [0.7, 0.28, 0.15], arch.heading);
     }
   }
   // Rail bridge + a little freight train crossing the river.
@@ -237,7 +240,7 @@ function buildCountry() {
       const s = 130 + hash2(i * 10 + j, 333) * 190;
       m.box(x + (j - 2) * 120, y + hash2(j, i) * 26, z + (hash2(j, 444) - 0.5) * 90,
         s, 30 + hash2(j, 555) * 22, s * 0.55,
-        j % 2 ? [0.99, 0.82, 0.72] : [0.97, 0.74, 0.66], hash2(i, j) * 0.6);
+        j % 2 ? [1.0, 0.66, 0.6] : [0.95, 0.52, 0.58], hash2(i, j) * 0.6);
     }
   }
   return m;
@@ -266,7 +269,7 @@ function buildPlane(m, p, t) {
     quad([cx + x, cy - y, cz + z], [cx + x, cy - y, cz - z], [cx + x, cy + y, cz - z], [cx + x, cy + y, cz + z], shade(col, 0.84));
     quad([cx - x, cy - y, cz - z], [cx - x, cy - y, cz + z], [cx - x, cy + y, cz + z], [cx - x, cy + y, cz - z], shade(col, 1.04));
   };
-  const cream = [0.97, 0.9, 0.76], copper = [0.82, 0.42, 0.2], teal = [0.12, 0.48, 0.52];
+  const cream = [1.0, 0.94, 0.82], copper = [0.9, 0.32, 0.1], teal = [0.03, 0.56, 0.62];
   const glass = [0.1, 0.24, 0.34], dark = [0.16, 0.15, 0.16];
   // Fuselage: three tapered sections, nose to tail.
   const sections = [
@@ -457,12 +460,12 @@ function buildSky(cam) {
   const m = new Mesh();
   const R = 5200;
   const stops = [
-    [-0.12, [0.97, 0.64, 0.44]], [0.02, [0.98, 0.72, 0.52]], [0.14, [0.95, 0.77, 0.63]],
-    [0.3, [0.82, 0.77, 0.78]], [0.55, [0.56, 0.64, 0.82]], [1.0, [0.3, 0.45, 0.74]],
+    [-0.12, [0.99, 0.46, 0.22]], [0.02, [1.0, 0.58, 0.28]], [0.14, [0.97, 0.66, 0.42]],
+    [0.3, [0.74, 0.58, 0.78]], [0.55, [0.36, 0.5, 0.88]], [1.0, [0.14, 0.3, 0.74]],
   ];
   const bands = [];
-  for (let i = 0; i <= 14; i++) {
-    const y = -0.12 + (i / 14) * 1.12;
+  for (let i = 0; i <= 42; i++) {
+    const y = -0.12 + (i / 42) * 1.12;
     let a = stops[0], b = stops[stops.length - 1];
     for (let j = 0; j < stops.length - 1; j++) {
       if (y >= stops[j][0] && y <= stops[j + 1][0]) { a = stops[j]; b = stops[j + 1]; break; }
@@ -476,7 +479,7 @@ function buildSky(cam) {
     for (let i = 0; i < segs; i++) {
       const a0 = i / segs * Math.PI * 2, a1 = (i + 1) / segs * Math.PI * 2;
       const warm = Math.max(0, Math.cos(a0 - Math.atan2(WORLD.sunDir[0], WORLD.sunDir[2])));
-      const glow = (1 - b / bands.length) * warm * warm * 0.34;
+      const glow = (1 - b / bands.length) * warm * warm * 0.5;
       const col = [c0[0] + glow, c0[1] + glow * 0.55, c0[2] + glow * 0.12];
       m.quad([cam.x + Math.sin(a0) * R, cam.y + y0 * R, cam.z + Math.cos(a0) * R],
         [cam.x + Math.sin(a1) * R, cam.y + y0 * R, cam.z + Math.cos(a1) * R],
@@ -599,12 +602,12 @@ export class Renderer {
     const gl = this.gl;
     const cam = scene.camera;
     const mvp = multiply(perspective(1.08, aspect, 0.5, 9000), viewMatrix(cam));
-    gl.clearColor(0.96, 0.72, 0.52, 1);
+    gl.clearColor(0.98, 0.56, 0.32, 1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.depthMask(false);
-    this.drawMesh(this.upload(buildSky(cam)), mvp, cam, { color: [0.96, 0.72, 0.52], near: 9000, far: 10000 });
+    this.drawMesh(this.upload(buildSky(cam)), mvp, cam, { color: [0.98, 0.56, 0.32], near: 9000, far: 10000 });
     gl.depthMask(true);
-    const fog = { color: [0.95, 0.7, 0.52], near: 900, far: 5200 };
+    const fog = { color: [0.94, 0.54, 0.36], near: 1150, far: 5600 };
     this.drawMesh(this.country, mvp, cam, fog);
     this.drawMesh(this.upload(buildDynamic(scene)), mvp, cam, fog);
   }
