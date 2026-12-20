@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Copper Canyon Courier — golden-hour mail runs</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<canvas id="gl"></canvas>
+<canvas id="hud"></canvas>
+
+<div id="board" class="board">
+  <h1>COPPER CANYON <span>COURIER</span></h1>
+  <p class="tag">Golden-hour mail runs over red mesas. Four sorties, one chunky
+  high-wing Courier, a river full of evening light.</p>
+  <div id="sorties" class="sorties"></div>
+  <div class="controls">
+    <div><b>W/S</b> pitch · <b>A/D</b> bank · <b>Q/E</b> rudder · <b>Shift/Ctrl</b> throttle</div>
+    <div><b>F</b> flaps · <b>G</b> gear · <b>Space</b> drop crate / brake · <b>C</b> camera</div>
+    <div><b>Mouse drag</b> stick · <b>Wheel</b> throttle · <b>P</b> pause · <b>R</b> restart · <b>M</b> mute</div>
+    <div class="hint">Takeoff: full throttle, pull at 50 kt. Landing: gear down, flaps out, 65 kt over the numbers.</div>
+  </div>
+</div>
+
+<div id="paused" class="paused" hidden>PAUSED — P to fly on</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
